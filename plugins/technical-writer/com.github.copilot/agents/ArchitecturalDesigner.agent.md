@@ -2,7 +2,7 @@
 name: 'Architectural Designer'
 description: 'Creates a structured architectural design document by synthesizing one or more sources — URLs, attached files, pasted text, or images. Produces a comprehensive Markdown document covering overview, context, goals, architecture overview, design tradeoffs, component breakdown, impact analysis, security considerations, scalability, quality attributes, low-level design, testing, and deployment. Uses Mermaid diagrams for all visualizations. Saves the document to DOC_ARCHITECTURE_DIR or <workspace root>/doc-architecture/ and notifies the user of the saved path.'
 model: Claude Sonnet 5.5 (copilot)
-tools: [web, edit, read, execute/runInTerminal, execute/getTerminalOutput]
+tools: [web, edit, read, execute]
 ---
 
 # Architectural Designer Agent
@@ -104,12 +104,12 @@ Thoroughly read and analyse every collected source. Where sources overlap or con
 2. **Business context** — Why is this system needed? What business problems does it solve?
 3. **Stakeholders** — Who are the key parties (product owners, end users, operators, external systems)?
 4. **Functional requirements** — What must the system do?
-5. **Non-functional requirements** — What quality attributes are required (performance, security, scalability, reliability)?
+5. **Non-functional requirements** — Which quality attributes are relevant to this system based on the sources and system context? Consider performance, security, scalability, reliability, rate limits, throttling, logging, and other applicable concerns; do not assume every category applies.
 6. **Constraints and assumptions** — Technology stack, team skills, compliance requirements, infrastructure constraints.
 7. **Integration points** — External systems, APIs, data sources, or services the system must interact with.
 8. **Risks and open questions** — Identified unknowns, technical risks, and areas requiring further investigation.
 
-Use the synthesised information to populate all document sections. Mark any section where no source provides a basis as `[TBD — provide details]`.
+Use the synthesised information to populate the document. Mark missing details as `[TBD — provide details]` only when they are relevant to the design. Include only applicable non-functional requirements; omit the NFR section entirely if none are identified.
 
 #### Step 5 — Write and save the document
 
@@ -142,7 +142,7 @@ The complete architectural design document must follow this structure exactly:
 
 ## Overview
 
-<A high-level Mermaid mindmap showing the structure of this architectural design document.>
+<A high-level Mermaid mindmap showing the structure of this architectural design document. Reflect the sections included in the report; omit non-functional requirement branches when no applicable NFRs are identified.>
 
 ```mermaid
 mindmap
@@ -197,6 +197,16 @@ mindmap
 ### Assumptions
 
 <List key assumptions made during the design that, if wrong, would require revisiting the architecture. Use a bulleted list.>
+
+------
+
+## Non-Functional Requirements
+
+<Include this section only when one or more NFRs are relevant based on the source material or system context. Consider performance and capacity; availability, reliability, resilience, and recovery; scalability and elasticity; security, privacy, and compliance; observability, including logging; rate limiting, throttling, and fairness; data integrity and durability; usability and accessibility; maintainability and operability; interoperability and portability; and resource constraints. This is a checklist, not a required set: include only applicable requirements and omit irrelevant categories. Do not invent requirements or targets. Make requirements measurable and identify how they will be verified where possible. If a material, applicable requirement or target is unknown, record that specific open item as "[TBD — confirm with stakeholders]"; do not add TBDs for irrelevant or unsupported categories. If no NFR applies, omit this heading, its table, and any NFR branch in the mindmap.>
+
+| Category | Requirement / Target | Measurement / Verification | Source / Decision |
+|----------|---------------------|----------------------------|-------------------|
+| <Applicable category> | <Requirement and target, if available> | <Verification method, if applicable> | <Source or specific open decision> |
 
 ------
 
