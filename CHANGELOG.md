@@ -1,5 +1,10 @@
 # Changelog for Marketplace
 
+## 1.33.1 - 2026-12-06
+
+### Changed
+- technical-writer plugin updated to v1.3.1 — the Architectural Designer now documents only applicable non-functional requirements, including rate limiting, throttling, and logging where relevant
+
 ## 1.33.0 - 2026-11-10
 
 ### Added
