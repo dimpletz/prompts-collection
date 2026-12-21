@@ -31,6 +31,11 @@ using the `dimpletz/prompts-collection` marketplace source.
 - plugins/instructor/scripts/inject-module-dir.ps1 — Windows hook script; reads MODULE_DIR env var
 - plugins/instructor/scripts/inject-module-dir.sh — Linux/macOS hook script; reads MODULE_DIR env var
 - plugins/poetry-user/ — detects poetry.lock and injects Poetry usage context; auto-installs Poetry via pip
+- plugins/python-developer/ — PostToolUse hook that runs black/pylint on modified Python files, plus a dependency-updater agent
+- plugins/python-developer/plugin.json — hook-based plugin manifest for python-developer
+- plugins/python-developer/com.github.copilot/agents/PythonDependenciesUpdater.agent.md — updates a Python project's dependencies to the latest versions, verified by unit tests; lowers versions on failures and asks before changing code
+- plugins/python-developer/com.github.copilot/hooks/hooks.json — PostToolUse hook that runs scripts/python-quality.py
+- plugins/python-developer/scripts/python-quality.py — formats with black and lints with pylint after Python file changes
 - plugins/evaluator/ — agents for evaluating cloud-native apps, software procurement fit, and vendor responses to RFPs (renamed from software-evaluator)
 - plugins/evaluator/plugin.json — hook-based plugin manifest for evaluator
 - plugins/evaluator/com.github.copilot/agents/RFPEvaluator.agent.md — buyer-side agent that scores vendor responses against an RFP and saves a ranked evaluation report
