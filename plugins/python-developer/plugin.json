@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "python-developer",
-  "description": "Python Developer is a plugin that enforces code quality by running black and pylint automatically after every Python file modification.",
-  "version": "1.3.0",
+  "description": "Python Developer is a plugin that enforces code quality by running black and pylint automatically after every Python file modification, and provides agents that safely update project dependencies to the latest versions and upgrade a project's Python runtime, both verified by unit tests.",
+  "version": "1.4.0",
   "author": {
     "name": "Dimpletz"
   },
@@ -16,6 +16,13 @@
     "code-quality",
     "formatting",
     "linting",
-    "hooks"
+    "hooks",
+    "dependencies",
+    "dependency-updater",
+    "runtime-updater",
+    "python-runtime",
+    "python-upgrade",
+    "upgrade",
+    "unit-tests"
   ]
 }

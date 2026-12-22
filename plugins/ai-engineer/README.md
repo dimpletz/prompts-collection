@@ -1,6 +1,6 @@
-# AI Engineer `v1.6.0`
+# AI Engineer `v1.7.0`
 
-> A collection of skills for creating, optimizing, and auditing VS Code agents, skills, hooks, plugins, and custom AI instruction files.
+> A collection of skills and an agent for creating, optimizing, and auditing VS Code agents, skills, hooks, plugins, and custom AI instruction files, capturing request intents, and updating models in bulk.
 
 ## Prerequisites
 
@@ -12,7 +12,7 @@ Install via the VS Code Chat Plugin Marketplace using the `dimpletz/prompts-coll
 
 ## Usage
 
-Most capabilities are provided as **skills** — invoke them by describing your intent in Copilot Chat. Copilot will automatically select the appropriate skill when the request matches. This plugin also includes lifecycle hooks that inject context guidance at session and subagent start.
+Most capabilities are provided as **skills** — invoke them by describing your intent in Copilot Chat. Copilot will automatically select the appropriate skill when the request matches. This plugin also includes the **Model Updater** agent and lifecycle hooks that inject context guidance at session and subagent start.
 
 | Skill | Invoke when… |
 |-------|--------------|
@@ -24,6 +24,12 @@ Most capabilities are provided as **skills** — invoke them by describing your 
 | **Plugin Maker** | You want to scaffold a new plugin with a `plugin.json` manifest, README, and the correct directory structure. Always places `plugin.json` at the plugin root. |
 | **Marketplace Maker** | You want to register or synchronize the project's plugins in the VS Code Chat Plugin Marketplace (`marketplace.json` + `README.md`). |
 | **Instruction Auditor** | You want a report-only review of any Markdown file that instructs a model (`AGENTS.md`, `copilot-instructions.md`, `.agent.md`, `SKILL.md`, etc.) for contradictions, repetition, ambiguity, safety issues, stale references, and missing coverage. |
+| **Intent Maker** | You want to turn a raw request, ticket, thread, or incident into a clear, non-conflicting `intent.md` before design or coding starts. |
+
+| Agent | Invoke when… |
+|-------|--------------|
+| **Model Updater** | You want to replace one AI model with another in the `model` attribute of front-matter across agents, skills, or prompts. |
+
 ## Components
 
 ```mermaid
@@ -37,6 +43,8 @@ graph TD
     A --> G[Plugin Maker\nskills/plugin-maker/SKILL.md]
     A --> H[Marketplace Maker\nskills/marketplace-maker/SKILL.md]
     A --> J[Instruction Auditor\nskills/instruction-auditor/SKILL.md]
+    A --> K[Intent Maker\nskills/intent-maker/SKILL.md]
+    A --> L[Model Updater\ncom.github.copilot/agents/ModelUpdater.agent.md]
     A --> I[Temporary Script Guidance Hook\ncom.github.copilot/hooks/hooks.json]
 ```
 
@@ -71,6 +79,14 @@ Registers, synchronizes, and updates the project's plugins in the VS Code Chat P
 ### Instruction Auditor
 
 Audits any Markdown file that instructs an AI model and produces an evidence-backed report: contradictions (including cross-file and frontmatter-versus-body), redundancy, ambiguity, safety and prompt-injection risks, stale paths and commands, length and structure, file-type fitness, and missing coverage. Every finding cites a quote and line number and carries a severity. Report-only — it never edits the audited file. The full report is always written to a Markdown file (default `reports/<file-name>-audit-<timestamp>.md` at the workspace root) and only the file path is returned in chat.
+
+### Intent Maker
+
+Turns a raw request (ticket, Slack thread, email, incident) into an `intent.md` using the Plan-stage template: Requested by, What they said (verbatim), What problem this solves, Why now, Constraints already known, and Explicitly out of scope. Asks about unclear sections, offers selectable options (with a custom option last) for "Why now", "Constraints already known", and "Explicitly out of scope" instead of recommending answers, checks that the sections do not conflict, and saves the file as `intent.md` — asking for the target folder when it is not given.
+
+### Model Updater
+
+An agent that replaces one model with another in the `model` attribute of Markdown front-matter (`.agent.md`, `SKILL.md`, `.prompt.md`, etc.) under a location you specify. Asks which model to replace, which model replaces it, and where to look when any of these is unclear. Matches values exactly, edits front-matter only, and reports updated files and any skipped or unusual formats.
 
 ### Hooks
 

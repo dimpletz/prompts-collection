@@ -31,6 +31,12 @@ using the `dimpletz/prompts-collection` marketplace source.
 - plugins/instructor/scripts/inject-module-dir.ps1 — Windows hook script; reads MODULE_DIR env var
 - plugins/instructor/scripts/inject-module-dir.sh — Linux/macOS hook script; reads MODULE_DIR env var
 - plugins/poetry-user/ — detects poetry.lock and injects Poetry usage context; auto-installs Poetry via pip
+- plugins/python-developer/ — PostToolUse hook that runs black/pylint on modified Python files, plus dependency-updater and runtime-updater agents
+- plugins/python-developer/plugin.json — hook-based plugin manifest for python-developer
+- plugins/python-developer/com.github.copilot/agents/PythonDependenciesUpdater.agent.md — updates a Python project's dependencies to the latest versions, verified by unit tests; lowers versions on failures and asks before changing code
+- plugins/python-developer/com.github.copilot/agents/PythonRuntimeUpdater.agent.md — upgrades a Python project's runtime via its dependency manager (or a system-installed interpreter), verified by unit tests; fixes breaking dependencies, then invokes Python Dependencies Updater and reports
+- plugins/python-developer/com.github.copilot/hooks/hooks.json — PostToolUse hook that runs scripts/python-quality.py
+- plugins/python-developer/scripts/python-quality.py — formats with black and lints with pylint after Python file changes
 - plugins/evaluator/ — agents for evaluating cloud-native apps, software procurement fit, and vendor responses to RFPs (renamed from software-evaluator)
 - plugins/evaluator/plugin.json — hook-based plugin manifest for evaluator
 - plugins/evaluator/com.github.copilot/agents/RFPEvaluator.agent.md — buyer-side agent that scores vendor responses against an RFP and saves a ranked evaluation report
@@ -42,6 +48,8 @@ using the `dimpletz/prompts-collection` marketplace source.
 - plugins/ai-engineer/scripts/inject-temporary-script-guidance.sh — Linux/macOS hook script for temporary-script guidance
 - plugins/ai-engineer/scripts/inject-temporary-script-guidance.ps1 — Windows hook script for temporary-script guidance
 - plugins/ai-engineer/skills/instruction-auditor/ — report-only skill that audits any model-instruction Markdown file for contradictions, redundancy, ambiguity, safety issues, stale references, and missing coverage
+- plugins/ai-engineer/skills/intent-maker/ — skill that turns a raw request into a clear, non-conflicting intent.md (freeCodeCamp Plan-stage template); asks for the target folder if not given
+- plugins/ai-engineer/com.github.copilot/agents/ModelUpdater.agent.md — agent that replaces one model with another in the `model` front-matter attribute of Markdown files under a user-specified location
 - plugins/code-reviewer/com.github.copilot/agents/LanguageRulesAuditor.agent.md — sub-agent that applies review rules to diff chunks; dispatched by Code Reviewer orchestrator
 - plugins/code-reviewer/skills/review-rules-provider/ — skill that loads and concatenates cross-cutting + language-specific review rules
 - plugins/code-reviewer/skills/code-review-report-appender/ — skill that appends findings markdown to the shared report file
