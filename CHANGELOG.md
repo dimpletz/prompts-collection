@@ -1,5 +1,12 @@
 # Changelog for Marketplace
 
+## 1.34.0 - 2026-12-22
+
+### Added
+- ai-engineer plugin updated to v1.7.0 — adds `intent-maker` skill that turns a raw request, ticket, or thread into a clear, non-conflicting `intent.md`, asking for the target folder if not given, and `Model Updater` agent that replaces one AI model with another in the `model` front-matter attribute of Markdown files under a user-specified location
+- python-developer plugin updated to v1.4.0 — adds `Python Dependencies Updater` agent that updates a project's dependencies to the latest versions verified by unit tests, lowering versions on failures
+- python-developer plugin updated to v1.4.0 — adds `Python Runtime Updater` agent that upgrades a project's Python runtime via its dependency manager (or a system-installed interpreter), verified by unit tests, then invokes the dependencies updater and reports
+
 ## 1.33.1 - 2026-12-06
 
 ### Changed
