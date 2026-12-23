@@ -1,5 +1,10 @@
 # Changelog for Marketplace
 
+## 1.35.0 - 2026-12-23
+
+### Added
+- developer plugin updated to v1.3.0 — adds a `SessionStart` hook that checks for `specify-cli` and injects its install status into agent context; if missing and Python is 3.11 or higher it installs it with `python -m pip install specify-cli`, and if installed it runs `specify self check` and upgrades with `python -m pip install --upgrade specify-cli` when it is not the latest
+
 ## 1.34.0 - 2026-12-22
 
 ### Added

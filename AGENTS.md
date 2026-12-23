@@ -17,6 +17,8 @@ using the `dimpletz/prompts-collection` marketplace source.
 - plugins/*/plugin.json — plugin manifest, always at the plugin root
 - plugins/*/com.github.copilot/hooks/ — hook configuration files (hooks.json)
 - plugins/*/scripts/ — hook scripts referenced by hooks.json
+- plugins/developer/scripts/inject-specify-cli.ps1 — Windows SessionStart hook script; installs/upgrades specify-cli (Python 3.11+ required) and injects its install status
+- plugins/developer/scripts/inject-specify-cli.sh — Linux/macOS SessionStart hook script; same specify-cli install/upgrade check
 - plugins/technical-writer/ — agents for creating how-to guides, quick reference guides, user guides, and document reviews
 - plugins/technical-writer/plugin.json — hook-based plugin manifest
 - plugins/technical-writer/com.github.copilot/agents/DocumentReviewer.agent.md — reviews documents from URLs or attachments and produces a multi-section structured Markdown report

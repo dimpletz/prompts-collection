@@ -4,14 +4,14 @@ A curated collection of specialized AI prompts, designed to enhance productivity
 
 [TOC]
 
-## Marketplace v1.34.0
+## Marketplace v1.35.0
 
 The collection is organized into plugins. Each plugin groups related agents and/or skills by domain.
 
 | Plugin | Description | Requires | Agents | Skills | Hooks |
 |--------|-------------|----------|--------|--------|-------|
 | [analyst](plugins/analyst/) `v1.0.0` | Agents for writing requirements specifications and generating solution designs. | — | [Requirements Specification Writer](plugins/analyst/com.github.copilot/agents/RequirementsSpecificationWriter.agent.md), [Requirements Specification Writer Analyzer](plugins/analyst/com.github.copilot/agents/RequirementsSpecificationWriterAnalyzer.agent.md), [Requirements Specification Writer Documenter](plugins/analyst/com.github.copilot/agents/RequirementsSpecificationWriterDocumenter.agent.md), [Solution Design Generator](plugins/analyst/com.github.copilot/agents/SolutionDesignGenerator.agent.md) | — | — |
-| [developer](plugins/developer/) `v1.2.0` | Agent and skills for release notes generation, project file maintenance, and developer name injection. | — | [Release Notes Generator](plugins/developer/com.github.copilot/agents/ReleaseNotesGenerator.agent.md) | [Changelog Maintainer](plugins/developer/skills/changelog-maintainer/SKILL.md), [README Maintainer](plugins/developer/skills/readme-maintainer/SKILL.md) | `SessionStart`, `SubagentStart` |
+| [developer](plugins/developer/) `v1.3.0` | Agent and skills for release notes generation, project file maintenance, developer name injection, and automatic `specify-cli` install/upgrade. | — | [Release Notes Generator](plugins/developer/com.github.copilot/agents/ReleaseNotesGenerator.agent.md) | [Changelog Maintainer](plugins/developer/skills/changelog-maintainer/SKILL.md), [README Maintainer](plugins/developer/skills/readme-maintainer/SKILL.md) | `SessionStart`, `SubagentStart` |
 | [dotnet-developer](plugins/dotnet-developer/) `v1.0.0` | Agents for generating and maintaining unit tests for .NET/C# applications. | — | [.NET Unit Test Generator](plugins/dotnet-developer/com.github.copilot/agents/DotNetUnitTestGenerator.agent.md) | — | — |
 | [git-manager](plugins/git-manager/) `v1.4.0` | Skills for managing Git repositories, worktrees, merge conflicts, pull requests, diff generation, and text normalization. | — | — | [Git Merge Conflict Resolver](plugins/git-manager/skills/git-merge-conflict-resolver/SKILL.md), [Git Worktree Manager](plugins/git-manager/skills/git-worktree-manager/SKILL.md), [Git PR Cloner](plugins/git-manager/skills/git-pr-cloner/SKILL.md), [Git Merge Auditor](plugins/git-manager/skills/git-merge-auditor/SKILL.md), [Git Diff Generator](plugins/git-manager/skills/git-diff-generator/SKILL.md), [Git Encoding Normalizer](plugins/git-manager/skills/git-encoding-normalizer/SKILL.md) | `SessionStart`, `SubagentStart` |
 | [leader](plugins/leader/) `v1.0.0` | Agents for creating compelling presentations and communicating ideas effectively. | — | [Presenter](plugins/leader/com.github.copilot/agents/Presenter.agent.md) | — | — |
