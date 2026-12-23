@@ -6,6 +6,11 @@
         "type": "command",
         "bash": "bash \"${PLUGIN_ROOT}/scripts/inject-developer.sh\"",
         "powershell": "powershell -NoProfile -ExecutionPolicy Bypass -File \"${PLUGIN_ROOT}/scripts/inject-developer.ps1\""
+      },
+      {
+        "type": "command",
+        "bash": "bash \"${PLUGIN_ROOT}/scripts/inject-specify-cli.sh\"",
+        "powershell": "powershell -NoProfile -ExecutionPolicy Bypass -File \"${PLUGIN_ROOT}/scripts/inject-specify-cli.ps1\""
       }
     ],
     "SubagentStart": [

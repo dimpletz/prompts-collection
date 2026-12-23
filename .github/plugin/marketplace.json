@@ -2,7 +2,7 @@
   "name": "prompts-collection",
   "metadata": {
     "description": "A curated collection of specialized AI prompts, designed to enhance productivity and automate common tasks through intelligent conversation interfaces.",
-    "version": "1.34.0",
+    "version": "1.35.0",
     "pluginRoot": "./plugins"
   },
   "owner": {
@@ -19,7 +19,7 @@
       "name": "developer",
       "source": "developer",
       "description": "Developers are a collection of skills that help you maintain and improve code quality.",
-      "version": "1.2.0"
+      "version": "1.3.0"
     },
     {
       "name": "dotnet-developer",
