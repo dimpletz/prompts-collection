@@ -38,18 +38,6 @@ environment. Works on Windows (PowerShell), macOS, and Linux.
 
 ## Workflow
 
-### Step 0 – Verify the IDE is VS Code
-
-Check whether the current IDE is VS Code by looking for a `.vscode/` directory in the workspace
-root **or** by confirming that the `VSCODE_PID` or `VSCODE_IPC_HOOK_CLI` environment variable is
-set in the current shell.
-
-If neither indicator is present, stop immediately and notify the user:
-
-> This skill is only supported in Visual Studio Code. No changes were made.
-
-Do not proceed further.
-
 ### Step 1 – Verify poetry is available
 
 Run:
@@ -182,7 +170,7 @@ If any setting was already correct and no change was needed, note it in the repo
 
 ## Assumptions and Limitations
 
-- Only supported in Visual Studio Code. The skill checks for VS Code indicators (`VSCODE_PID`, `VSCODE_IPC_HOOK_CLI`, or the presence of a `.vscode/` directory) and stops if none are found.
+- Only supported in Visual Studio Code. The skill does not verify the IDE; it assumes it is being run from VS Code.
 - Assumes `poetry` is on the system PATH and the workspace contains a valid `pyproject.toml`.
 - Assumes the workspace root is writable (`.vscode/` directory can be created if missing).
 - `python.terminal.activateEnvironment: true` activates the environment in VS Code's **integrated**
