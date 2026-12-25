@@ -69,7 +69,9 @@ using the `dimpletz/prompts-collection` marketplace source.
 - plugins/project-scaffolder/ — skill-only plugin that scaffolds new projects; requires the ai-engineer plugin
 - plugins/project-scaffolder/plugin.json — plugin manifest for project-scaffolder
 - plugins/project-scaffolder/skills/scaffold-python-project/ — confirms PROJECT_NAME/PROJECT_DESCRIPTION/PROJECT_VERSION/MAIN_PACKAGE, scaffolds a Python project from a gist, adds test.yml and publish.yml workflows, then generates AGENTS.md via custom-instruction-maker
-
+- plugins/github-user/ — skill-only plugin for maintaining a project's GitHub setup
+- plugins/github-user/plugin.json — plugin manifest for github-user
+- plugins/github-user/skills/workflow-actions-updater/ — updates the actions in a project's .github/workflows without breaking them; asks before edits beyond a version change, else uses the newest compatible version
 - custom-instructions/ — global custom instruction files
 - CHANGELOG.md — marketplace changelog
 - README.md — repo overview, plugin table, agent/skill catalog, usage guide
@@ -122,3 +124,5 @@ using the `dimpletz/prompts-collection` marketplace source.
 - README.md has no dedicated Hooks section table; the `Hooks` column in the Plugins table is the hooks catalog — skip the "Hooks section table" rule until that section is added (learned 2026-08-16)
 - Shared OKF rules (Decomposition, Linking Rules, Step 8) live once in `plugins/okf-manager/references/`, outside any skill; skills link to them as `../../references/<file>.md`, never copy them inline (learned 2026-10-18)
 - Renaming a plugin means updating its folder, plugin.json name/keywords, marketplace.json name/source, root README row and links, and the plugin README; bump the plugin major version since the plugin id changes (learned 2026-11-10)
+- Create new skills by invoking the `skill-maker` skill, not by writing SKILL.md ad hoc (learned 2026-12-25)
+- Skills that depend on external CLI tools check they are installed before anything else; if one is missing, report it and do nothing (learned 2026-12-25)

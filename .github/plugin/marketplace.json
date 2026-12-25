@@ -2,7 +2,7 @@
   "name": "prompts-collection",
   "metadata": {
     "description": "A curated collection of specialized AI prompts, designed to enhance productivity and automate common tasks through intelligent conversation interfaces.",
-    "version": "1.36.0",
+    "version": "1.37.0",
     "pluginRoot": "./plugins"
   },
   "owner": {
@@ -139,6 +139,12 @@
       "name": "project-scaffolder",
       "source": "project-scaffolder",
       "description": "Project Scaffolder is a collection of skills that scaffold new projects from reusable instructions, including GitHub workflows and an AGENTS.md file.",
+      "version": "1.0.0"
+    },
+    {
+      "name": "github-user",
+      "source": "github-user",
+      "description": "GitHub User is a collection of skills that help you maintain a project's GitHub setup, including safely updating the actions used in its workflows.",
       "version": "1.0.0"
     }
   ]
