@@ -1,0 +1,22 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "project-scaffolder",
+  "description": "Project Scaffolder is a collection of skills that scaffold new projects from reusable instructions, including GitHub workflows and an AGENTS.md file.",
+  "version": "1.0.0",
+  "author": {
+    "name": "Dimpletz"
+  },
+  "repository": "https://github.com/dimpletz/prompts-collection",
+  "license": "MIT",
+  "keywords": [
+    "scaffold",
+    "scaffolder",
+    "project",
+    "python",
+    "poetry",
+    "github-workflows",
+    "test",
+    "publish",
+    "agents-md"
+  ]
+}

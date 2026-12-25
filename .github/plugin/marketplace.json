@@ -2,7 +2,7 @@
   "name": "prompts-collection",
   "metadata": {
     "description": "A curated collection of specialized AI prompts, designed to enhance productivity and automate common tasks through intelligent conversation interfaces.",
-    "version": "1.35.0",
+    "version": "1.36.0",
     "pluginRoot": "./plugins"
   },
   "owner": {
@@ -109,7 +109,7 @@
       "name": "poetry-user",
       "source": "poetry-user",
       "description": "Poetry User is a plugin that detects whether the current workspace uses Poetry (via poetry.lock), injects context instructing the agent to prefer poetry commands, and automatically installs Poetry via pip if it is not already installed.",
-      "version": "1.1.0"
+      "version": "1.2.0"
     },
     {
       "name": "learner",
@@ -134,6 +134,12 @@
       "source": "okf-manager",
       "description": "A collection of skills for managing Open Knowledge Format (OKF) bundles — create, update, search, and delete concept documents.",
       "version": "1.2.1"
+    },
+    {
+      "name": "project-scaffolder",
+      "source": "project-scaffolder",
+      "description": "Project Scaffolder is a collection of skills that scaffold new projects from reusable instructions, including GitHub workflows and an AGENTS.md file.",
+      "version": "1.0.0"
     }
   ]
 }

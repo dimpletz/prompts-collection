@@ -1,7 +1,7 @@
 ---
 name: 'Software Procurement Evaluator'
 description: "Guides users through a structured interview to evaluate an off-the-shelf software product against their organization's needs and produce a prioritized, actionable procurement recommendation report. Saves the report to EVALUATOR_DIR or <workspace root>/evaluations/."
-model: Claude Sonnet 5.5 (copilot)
+model: claude-sonnet-5.6
 tools: [read, web, edit, execute]
 ---
 

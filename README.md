@@ -4,7 +4,7 @@ A curated collection of specialized AI prompts, designed to enhance productivity
 
 [TOC]
 
-## Marketplace v1.35.0
+## Marketplace v1.36.0
 
 The collection is organized into plugins. Each plugin groups related agents and/or skills by domain.
 
@@ -26,11 +26,12 @@ The collection is organized into plugins. Each plugin groups related agents and/
 | [markdown-viewer](plugins/markdown-viewer/) `v1.2.0` | Installs markdown-viewer-app via pip and provides a skill to view markdown files in a browser using the `mdview` command. | — | — | [Markdown Viewer](plugins/markdown-viewer/skills/markdown-viewer/SKILL.md) | `SessionStart` |
 | [meeting-note-taker](plugins/meeting-note-taker/) `v1.2.0` | Guides you through structured meeting note capture and produces a formatted summary with optional Q&A, actions, and Mermaid diagrams saved to a configurable directory. | — | [Meeting Note Taker](plugins/meeting-note-taker/com.github.copilot/agents/MeetingNoteTaker.agent.md) | — | `SessionStart` |
 | [python-user](plugins/python-user/) `v1.0.0` | Injects `DEFAULT_PYTHON_VERSION` into the agent context at session start, checks whether Python is installed and prompts the agent to offer installation if missing, and provides a skill to download and install Python from the official FTP server. | — | — | [Python Installer](plugins/python-user/skills/python-installer/SKILL.md) | `SessionStart` |
-| [poetry-user](plugins/poetry-user/) `v1.1.0` | Detects whether the current workspace uses Poetry (via `poetry.lock`), injects context instructing the agent to prefer `poetry` commands, and automatically installs Poetry via pip if it is not already installed. | — | — | [VS Code Poetry Configurator](plugins/poetry-user/skills/vscode-poetry-configurator/SKILL.md) | `SessionStart` |
+| [poetry-user](plugins/poetry-user/) `v1.2.0` | Detects whether the current workspace uses Poetry (via `poetry.lock`), injects context instructing the agent to prefer `poetry` commands, and automatically installs Poetry via pip if it is not already installed. | — | — | [VS Code Poetry Configurator](plugins/poetry-user/skills/vscode-poetry-configurator/SKILL.md) | `SessionStart` |
 | [learner](plugins/learner/) `v1.1.0` | Agents for capturing and organising personal study notes by topic in structured Markdown files with sections, Mermaid diagrams, and a table of contents. | — | [Topic Scriber](plugins/learner/com.github.copilot/agents/TopicScriber.agent.md) | — | `SessionStart` |
 | [code-reviewer](plugins/code-reviewer/) `v1.0.2` | Agents for performing comprehensive, evidence-based code quality reviews across multiple programming languages and frameworks. | — | [Code Reviewer](plugins/code-reviewer/com.github.copilot/agents/CodeReviewer.agent.md), [Language Rules Auditor](plugins/code-reviewer/com.github.copilot/agents/LanguageRulesAuditor.agent.md) | [Code Review Report Appender](plugins/code-reviewer/skills/code-review-report-appender/SKILL.md), [Diff Chunker](plugins/code-reviewer/skills/diff-chunker/SKILL.md), [Review Rules Provider](plugins/code-reviewer/skills/review-rules-provider/SKILL.md) | `SessionStart` |
 | [instructor](plugins/instructor/) `v1.0.0` | Agent for creating complete, self-contained learning modules covering theory, practical applications, and a single end-to-end project for any topic. | — | [Module Maker](plugins/instructor/com.github.copilot/agents/ModuleMaker.agent.md), [Narration Script Writer](plugins/instructor/com.github.copilot/agents/NarrationScriptWriter.agent.md) | — | `SessionStart` |
 | [okf-manager](plugins/okf-manager/) `v1.2.1` | Skills for managing Open Knowledge Format (OKF) v0.2 bundles — create, update, search, delete, and attach concept documents to project directories. | — | — | [Create OKF](plugins/okf-manager/skills/create-okf/SKILL.md), [Update OKF](plugins/okf-manager/skills/update-okf/SKILL.md), [Search OKF](plugins/okf-manager/skills/search-okf/SKILL.md), [Delete OKF](plugins/okf-manager/skills/delete-okf/SKILL.md), [Attach OKF](plugins/okf-manager/skills/attach-okf/SKILL.md) | `SessionStart`, `SubagentStart` |
+| [project-scaffolder](plugins/project-scaffolder/) `v1.0.0` | Skill that scaffolds a new Python project (only when Poetry is installed) after confirming its name, description, version, and main package, adds `test.yml` and `publish.yml` GitHub workflows, and then generates `AGENTS.md`. | ai-engineer | — | [Scaffold Python Project](plugins/project-scaffolder/skills/scaffold-python-project/SKILL.md) | — |
 
 ## Custom Instructions
 

@@ -1,7 +1,7 @@
 ---
 name: 'Requirements Documenter'
 description: 'Generates comprehensive requirement specifications with acceptance criteria, technical deliverables, diagrams, database schemas, forms, and API specifications.'
-model: Claude Sonnet 5.5 (copilot)
+model: claude-sonnet-5.6
 tools: [read]
 user-invocable: false
 ---

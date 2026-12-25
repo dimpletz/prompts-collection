@@ -1,7 +1,7 @@
 ---
 name: 'Quick Reference Guide Generator'
 description: 'Expert technical documentation agent that creates concise Quick Reference Guides from code and documentation sources. Saves the guide to DOC_QUICKREF_DIR or <workspace root>/doc-quick-references/.'
-model: Claude Sonnet 5.5 (copilot)
+model: claude-sonnet-5.6
 ---
 
 # Quick Reference Guide Generator Agent
