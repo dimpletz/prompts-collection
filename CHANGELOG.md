@@ -1,5 +1,10 @@
 # Changelog for Marketplace
 
+## 1.37.0 - 2026-12-25
+
+### Added
+- github-user plugin v1.0.0 — adds `workflow-actions-updater` skill that runs only when both `git` and `gh` are installed (otherwise it reports the missing tool and does nothing) and updates the GitHub Actions and remote reusable workflows in a project's `.github/workflows` to newer versions without breaking them, asks before making any edit beyond a version change and otherwise falls back to the newest compatible version (never below the current one), and reports when there are no workflows or no actions to work on
+
 ## 1.36.0 - 2026-12-25
 
 ### Added
