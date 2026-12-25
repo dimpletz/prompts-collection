@@ -1,7 +1,7 @@
 ---
 name: 'RFP Evaluator'
 description: "Evaluates and scores vendor responses against an RFP's requirements and evaluation criteria from attached files, pasted text, or URLs, and saves a structured evaluation report with a compliance matrix, weighted scores, risks, and a ranked recommendation to EVALUATOR_DIR or <workspace root>/evaluations/."
-model: Claude Sonnet 5.5 (copilot)
+model: claude-sonnet-5.6
 tools: [read, web, edit, execute]
 ---
 

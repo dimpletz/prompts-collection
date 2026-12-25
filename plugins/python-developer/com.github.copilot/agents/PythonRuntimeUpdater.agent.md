@@ -1,7 +1,7 @@
 ---
 name: 'Python Runtime Updater'
 description: 'Upgrades the Python runtime used by a Python project, using the dependency manager where it supports runtime configuration, verifying with unit tests, fixing dependencies that break, and finishing with a dependency update and a report.'
-model: Claude Sonnet 5.5 (copilot)
+model: claude-sonnet-5.6
 tools: [agent, read, edit, search, execute]
 agents: ['Python Dependencies Updater']
 ---

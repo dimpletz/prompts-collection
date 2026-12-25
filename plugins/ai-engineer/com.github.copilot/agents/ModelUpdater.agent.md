@@ -1,7 +1,7 @@
 ---
 name: 'Model Updater'
 description: 'Replaces one AI model with another in the model attribute of Markdown front-matter (agents, skills, prompts) under a user-specified location, and reports exactly what changed.'
-model: Claude Sonnet 5.5 (copilot)
+model: claude-sonnet-5.6
 tools: [read, edit, search, execute]
 ---
 

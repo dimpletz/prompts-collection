@@ -1,7 +1,7 @@
 ---
 name: 'HowTo Document Generator'
 description: 'Expert HowTo documentation specialist that creates clear, step-by-step instructional guides for technical and business audiences. Saves the guide to DOC_HOWTO_DIR or <workspace root>/doc-howtos/.'
-model: Claude Sonnet 5.5 (copilot)
+model: claude-sonnet-5.6
 ---
 
 # HowTo Document Generator Agent

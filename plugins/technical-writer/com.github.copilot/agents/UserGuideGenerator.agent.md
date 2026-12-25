@@ -1,7 +1,7 @@
 ---
 name: 'User Guide Generator'
 description: 'Expert user guide generation agent that creates clear, easy-to-follow guides for non-technical users and business stakeholders. Saves the guide to DOC_USERGUIDE_DIR or <workspace root>/doc-user-guides/.'
-model: Claude Sonnet 5.5 (copilot)
+model: claude-sonnet-5.6
 ---
 
 # User Guide Generator Agent

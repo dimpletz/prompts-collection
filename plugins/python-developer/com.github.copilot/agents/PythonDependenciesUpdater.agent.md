@@ -1,7 +1,7 @@
 ---
 name: 'Python Dependencies Updater'
 description: 'Updates the configured dependencies of a Python project to their latest versions, using unit tests to verify every change and lowering versions where tests fail.'
-model: Claude Sonnet 5.5 (copilot)
+model: claude-sonnet-5.6
 ---
 
 # Python Dependencies Updater Agent
