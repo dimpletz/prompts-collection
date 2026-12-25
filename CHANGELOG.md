@@ -1,5 +1,10 @@
 # Changelog for Marketplace
 
+## 1.36.0 - 2026-12-25
+
+### Added
+- project-scaffolder plugin v1.0.0 — adds `scaffold-python-project` skill that runs only when Poetry is installed (otherwise it does nothing) and identifies and confirms `PROJECT_NAME`, `PROJECT_DESCRIPTION`, `PROJECT_VERSION` (default `1.0.0`), and `MAIN_PACKAGE` (default lower-case snake-case of the project name) before scaffolding a Python project from published instructions, adds `test.yml` and `publish.yml` GitHub workflows, and finally generates `AGENTS.md` via the `ai-engineer` plugin's `custom-instruction-maker` skill, asking the user to install `ai-engineer` if it is missing
+
 ## 1.35.0 - 2026-12-23
 
 ### Added

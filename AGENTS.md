@@ -66,6 +66,9 @@ using the `dimpletz/prompts-collection` marketplace source.
 - plugins/okf-manager/skills/search-okf/ — searches an OKF bundle for concept documents matching filters or a free-text query
 - plugins/okf-manager/skills/delete-okf/ — deprecates or removes an OKF concept document from a bundle
 - plugins/okf-manager/skills/attach-okf/ — hooks an OKF bundle into a project directory by injecting a bundle-use rule into the project's instruction file
+- plugins/project-scaffolder/ — skill-only plugin that scaffolds new projects; requires the ai-engineer plugin
+- plugins/project-scaffolder/plugin.json — plugin manifest for project-scaffolder
+- plugins/project-scaffolder/skills/scaffold-python-project/ — confirms PROJECT_NAME/PROJECT_DESCRIPTION/PROJECT_VERSION/MAIN_PACKAGE, scaffolds a Python project from a gist, adds test.yml and publish.yml workflows, then generates AGENTS.md via custom-instruction-maker
 
 - custom-instructions/ — global custom instruction files
 - CHANGELOG.md — marketplace changelog
