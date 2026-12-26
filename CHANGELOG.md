@@ -1,5 +1,10 @@
 # Changelog for Marketplace
 
+## 1.38.0 - 2026-12-26
+
+### Added
+- developer plugin updated to v1.4.0 — adds the `Spec-Driven Development Workflow` canvas, which drives Spec Kit's steps from `constitution` to `converge`: it can set up a folder as a Spec Kit project, marks optional steps, takes input for every step (`specify` requires an `intent.md` or typed text), can carry a step's output into another, asks which step to run next, files the `intent.md` in the new spec folder and updates references to it, and disables all inputs while `specify-cli` is not installed
+
 ## 1.37.0 - 2026-12-25
 
 ### Added

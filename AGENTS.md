@@ -19,6 +19,7 @@ using the `dimpletz/prompts-collection` marketplace source.
 - plugins/*/scripts/ — hook scripts referenced by hooks.json
 - plugins/developer/scripts/inject-specify-cli.ps1 — Windows SessionStart hook script; installs/upgrades specify-cli (Python 3.11+ required) and injects its install status
 - plugins/developer/scripts/inject-specify-cli.sh — Linux/macOS SessionStart hook script; same specify-cli install/upgrade check
+- plugins/developer/com.github.copilot/extensions/sdd-workflow/ — Spec-Driven Development Workflow canvas (extension.mjs + extension.json, logic in lib/, page in ui/, node:test tests in tests/)
 - plugins/technical-writer/ — agents for creating how-to guides, quick reference guides, user guides, and document reviews
 - plugins/technical-writer/plugin.json — hook-based plugin manifest
 - plugins/technical-writer/com.github.copilot/agents/DocumentReviewer.agent.md — reviews documents from URLs or attachments and produces a multi-section structured Markdown report
@@ -73,6 +74,7 @@ using the `dimpletz/prompts-collection` marketplace source.
 - plugins/github-user/plugin.json — plugin manifest for github-user
 - plugins/github-user/skills/workflow-actions-updater/ — updates the actions in a project's .github/workflows without breaking them; asks before edits beyond a version change, else uses the newest compatible version
 - custom-instructions/ — global custom instruction files
+- docs/canvases.md — conventions learned for plugin canvases; read before creating or changing a canvas
 - CHANGELOG.md — marketplace changelog
 - README.md — repo overview, plugin table, agent/skill catalog, usage guide
 
