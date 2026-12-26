@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Spec-Driven Development Workflow</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <h1>Spec-Driven Development Workflow</h1>
+        <dl id="facts"></dl>
+        <button type="button" id="refresh">Re-check</button>
+    </header>
+
+    <div id="banner" class="banner" role="alert" hidden></div>
+    <section id="setup" class="setup" aria-labelledby="setup-title" hidden>
+        <h2 id="setup-title">This folder is not a Spec Kit project yet</h2>
+        <p>Setting it up adds <code>.specify/</code> and the <code>speckit-*</code> skills in <code>.github/skills/</code> to <strong id="setup-dir"></strong>. Other files are not changed.</p>
+        <button type="button" id="setup-run" class="primary">Make this a Spec Kit project</button>
+    </section>
+    <p id="status" role="status" aria-live="polite"></p>
+
+    <nav aria-label="Workflow steps">
+        <ol id="flow"></ol>
+        <p class="legend">
+            <span class="key">Required</span>
+            <span class="key optional">Optional: safe to skip</span>
+        </p>
+    </nav>
+
+    <main id="cards"></main>
+
+    <dialog id="next-dialog" aria-labelledby="next-title">
+        <h2 id="next-title">Which step next?</h2>
+        <p id="next-summary"></p>
+        <div id="next-options" class="options"></div>
+        <button type="button" id="next-later">None: stop for now</button>
+    </dialog>
+
+    <script type="module" src="app.js"></script>
+</body>
+</html>

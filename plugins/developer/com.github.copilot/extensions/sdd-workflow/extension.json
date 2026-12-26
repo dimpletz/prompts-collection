@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "initialization": "module",
+  "canvases": [
+    {
+      "id": "developer-sdd-workflow",
+      "displayName": "Spec-Driven Development Workflow",
+      "description": "Guides Spec Kit's Spec-Driven Development steps, running each skill with its input and asking which step comes next.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "projectDir": {
+            "type": "string",
+            "description": "Spec Kit project folder. Defaults to the session working directory."
+          }
+        },
+        "additionalProperties": false
+      },
+      "actions": [
+        {
+          "name": "get_state",
+          "description": "Returns the workflow state: specify-cli status, active feature, step statuses and any running step."
+        },
+        {
+          "name": "complete_step",
+          "description": "Reports that the running speckit step finished, so the canvas can ask the user which step to run next.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "runId": {
+                "type": "string",
+                "description": "Run id given in the prompt that started the step."
+              },
+              "summary": {
+                "type": "string",
+                "description": "What the step produced, decisions made, open issues and suggested input for the next step."
+              },
+              "outcome": {
+                "type": "string",
+                "enum": ["completed", "converged", "tasks-appended", "clean", "issues-found", "failed"],
+                "description": "Use converged or tasks-appended for converge, clean or issues-found for analyze, failed if the step could not finish."
+              }
+            },
+            "required": ["runId", "summary"],
+            "additionalProperties": false
+          }
+        }
+      ]
+    }
+  ]
+}
