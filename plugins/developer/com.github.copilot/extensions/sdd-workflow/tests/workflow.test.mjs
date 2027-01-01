@@ -4,6 +4,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, test } from 'node:test';
 import { pathToFileURL } from 'node:url';
+import { fetchLatestText } from '../lib/project.mjs';
+import { CONSTITUTION_URL } from '../lib/steps.mjs';
 import { createWorkflow } from '../lib/workflow.mjs';
 
 const TEMPLATE = '# [PROJECT_NAME] Constitution\n\n### [PRINCIPLE_1_NAME]\n';
@@ -135,6 +137,60 @@ test('completion asks for the next step and offers the output as its input', asy
         instanceId: 'panel-1',
     });
     assert.match(prompts[1], /from \/speckit-specify:\nSpec written; ordering is ambiguous\./);
+});
+
+test('the step picked for next stays selected until it completes or another step is run', async () => {
+    await put('.specify/memory/constitution.md', '# Photo Constitution\n');
+    const sdd = workflow();
+    const selected = async () => (await workflow().snapshot()).steps.filter(step => step.selected).map(step => step.id);
+
+    await sdd.dismissChoice({ stepId: 'specify' });
+    assert.deepEqual(await selected(), ['specify']);
+    const cancelled = await sdd.run({ stepId: 'specify', sourceText: 'Albums' });
+    assert.deepEqual(await selected(), ['specify']);
+    await sdd.cancel({ runId: cancelled.runId });
+    assert.deepEqual(await selected(), ['specify']);
+    const { runId } = await sdd.run({ stepId: 'specify', sourceText: 'Albums' });
+    await sdd.complete({ runId, summary: 'Spec written.' });
+    assert.deepEqual(await selected(), []);
+
+    await sdd.dismissChoice({ stepId: 'specify' });
+    await sdd.run({ stepId: 'constitution' });
+    assert.deepEqual(await selected(), []);
+});
+
+test('the default constitution is read from the gist every time', async () => {
+    let gist = 'First';
+    const sdd = createWorkflow({
+        projectDir: root,
+        dataHome: path.join(root, 'home'),
+        fetchText: async url => {
+            assert.equal(url, CONSTITUTION_URL);
+            if (!gist) {
+                throw new Error('offline');
+            }
+            return gist;
+        },
+    });
+    assert.deepEqual(await sdd.defaultConstitution(), { content: 'First' });
+    gist = 'Second';
+    assert.deepEqual(await sdd.defaultConstitution(), { content: 'Second' });
+    gist = null;
+    await assert.rejects(sdd.defaultConstitution(), { code: 'default_unavailable', message: /offline/ });
+});
+
+test('a download bypasses caches and refuses error pages and empty text', async () => {
+    const urls = [];
+    const reply = (status, text) => async url => {
+        urls.push(url);
+        return { ok: status === 200, status, text: async () => text };
+    };
+    const address = 'https://example.test/raw';
+    assert.equal(await fetchLatestText(address, reply(200, '\uFEFF# Rules\r\n\r\nTest first.\r\n')),
+        '# Rules\n\nTest first.');
+    assert.ok(urls[0].searchParams.has('t'));
+    await assert.rejects(fetchLatestText(address, reply(404, 'Not Found')), { message: 'HTTP 404' });
+    await assert.rejects(fetchLatestText(address, reply(200, '\n')), { message: 'it is empty' });
 });
 
 test('a failed new-feature specify keeps the previous feature record', async () => {

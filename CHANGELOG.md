@@ -1,5 +1,11 @@
 # Changelog for Marketplace
 
+## 1.39.0 - 2027-01-01
+
+### Changed
+- developer plugin updated to v1.5.0 — the default constitution is read dynamically from its gist, so changes to the principles do not require a plugin release; download failures are reported, user edits are preserved, and updated defaults are shown for review before running
+- The Spec-Driven Development Workflow highlights the step selected from **Which step next?** on its card and navigation button until it completes or a different step is run
+
 ## 1.38.0 - 2026-12-26
 
 ### Added

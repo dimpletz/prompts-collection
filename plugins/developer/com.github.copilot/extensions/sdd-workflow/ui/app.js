@@ -125,6 +125,27 @@ function syncSourceFields(card) {
 
 const isBusy = () => submitting || Boolean(state.running);
 
+/** Reads the default from the gist again, replacing the input only if the user has not edited it. */
+async function loadDefault(card) {
+    const note = card.defaultNote;
+    let content;
+    try {
+        ({ content } = await api('api/default-constitution'));
+    } catch (error) {
+        note.textContent = `${error.message}. Type your own principles, or use Re-check to try again.`;
+        note.classList.add('error');
+        throw error;
+    }
+    const changed = content !== card.loadedDefault;
+    if (card.input.value === card.loadedDefault) {
+        card.input.value = content;
+    }
+    card.loadedDefault = content;
+    note.textContent = 'The default is read from the gist each time.';
+    note.classList.remove('error');
+    return changed;
+}
+
 function fillCarry(card) {
     const output = state.outputs.find(item => item.stepId === card.carryFrom.value);
     card.carryText.value = output?.summary ?? '';
@@ -135,7 +156,11 @@ function buildCard(step) {
     const card = { stepId: step.id };
     card.badge = element('span', { class: 'badge' });
     card.state = element('span', { class: 'state' });
-    card.input = element('textarea', { rows: 3, placeholder: step.placeholder, value: step.defaultInput ?? '' });
+    card.input = element('textarea', { rows: step.remoteDefault ? 15 : 3, placeholder: step.placeholder });
+    if (step.remoteDefault) {
+        card.loadedDefault = '';
+        card.defaultNote = element('p', { class: 'note' }, 'Reading the default from the gist…');
+    }
     card.carryFrom = element('select', { onchange: () => fillCarry(card) });
     card.carryText = element('textarea', { rows: 4 });
     card.carryBox = element('div', { hidden: true }, field('Carried-over output (editable)', card.carryText));
@@ -184,6 +209,10 @@ function buildCard(step) {
             renderControls();
             act(async () => {
                 try {
+                    // An unedited default must be the gist as it is now, and seen before it is sent.
+                    if (card.defaultNote && card.input.value === card.loadedDefault && await loadDefault(card)) {
+                        throw new Error('The default constitution has changed on the gist. Review it, then run again.');
+                    }
                     await api('api/run', request);
                 } finally {
                     submitting = false;
@@ -196,6 +225,7 @@ function buildCard(step) {
     },
     ...(step.id === 'specify' ? buildSpecifyFields(card) : []),
     field(step.inputLabel, card.input),
+    ...(card.defaultNote ? [card.defaultNote] : []),
     field('Use output from a previous step', card.carryFrom),
     card.carryBox,
     card.reason,
@@ -246,12 +276,14 @@ function renderHeader() {
 }
 
 function renderFlow() {
-    const signature = JSON.stringify(state.steps.map(step => [step.status, step.optional]));
+    const signature = JSON.stringify(state.steps.map(step => [step.status, step.optional, step.selected]));
     if ($('#flow').dataset.signature === signature) {
         return;
     }
     $('#flow').dataset.signature = signature;
-    $('#flow').replaceChildren(...state.steps.map(step => element('li', { class: `${step.status}${step.optional ? ' optional' : ''}` },
+    $('#flow').replaceChildren(...state.steps.map(step => element('li', {
+        class: [step.status, step.optional && 'optional', step.selected && 'selected'].filter(Boolean).join(' '),
+    },
         element('button', { type: 'button', onclick: () => focusCard(step.id) },
             element('span', {}, step.title),
             element('small', {}, `${step.optional ? 'Optional · ' : ''}${STATUS_TEXT[step.status]}`)))));
@@ -260,6 +292,7 @@ function renderFlow() {
 function renderCard(step) {
     const card = cards.get(step.id);
     card.node.classList.toggle('optional', step.optional);
+    card.node.classList.toggle('selected', step.selected);
     card.badge.textContent = step.optional ? 'OPTIONAL' : 'Required';
     card.state.textContent = STATUS_TEXT[step.status];
     card.state.className = `state ${step.status}`;
@@ -318,6 +351,14 @@ function focusCard(stepId) {
     const card = cards.get(stepId);
     card.node.scrollIntoView({ block: 'start' });
     card.node.focus({ preventScroll: true });
+    refreshDefault(card);
+}
+
+function refreshDefault(card) {
+    if (card.defaultNote) {
+        // The card's note already reports a failure.
+        loadDefault(card).catch(() => {});
+    }
 }
 
 function choose(option) {
@@ -334,7 +375,7 @@ function choose(option) {
     // Carrying output forward is always the user's choice.
     card.carryFrom.value = '';
     fillCarry(card);
-    act(() => api('api/dismiss-choice', {}), `Selected ${option.command}. Review its input, then run it.`)
+    act(() => api('api/dismiss-choice', { stepId: option.stepId }), `Selected ${option.command}. Review its input, then run it.`)
         .then(() => focusCard(option.stepId));
 }
 
@@ -385,6 +426,7 @@ async function refresh(force = false) {
     }
     if (!cards.size) {
         $('#cards').append(...state.steps.map(buildCard));
+        cards.forEach(refreshDefault);
     }
     renderHeader();
     renderFlow();
@@ -393,7 +435,10 @@ async function refresh(force = false) {
     renderChoice();
 }
 
-$('#refresh').addEventListener('click', () => refresh(true).then(() => announce('Checked.')));
+$('#refresh').addEventListener('click', () => refresh(true).then(() => {
+    cards.forEach(refreshDefault);
+    announce('Checked.');
+}));
 $('#setup-run').addEventListener('click', () => {
     $('#setup-run').disabled = true;
     announce('Setting up Spec Kit…');

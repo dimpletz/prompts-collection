@@ -35,11 +35,12 @@ export async function startServer(getEntry) {
     const routes = {
         'GET /api/state': ({ workflow }, url) => workflow.snapshot({ refresh: url.searchParams.has('refresh') }),
         'GET /api/source': ({ workflow }, url) => workflow.previewSource(url.searchParams.get('path')),
+        'GET /api/default-constitution': ({ workflow }) => workflow.defaultConstitution(),
         'POST /api/init': ({ workflow }) => workflow.initialize(),
         'POST /api/run': ({ workflow, instanceId }, url, body) => workflow.run({ ...body, instanceId }),
         'POST /api/complete': ({ workflow }, url, body) => workflow.complete(body),
         'POST /api/cancel': ({ workflow }, url, body) => workflow.cancel(body),
-        'POST /api/dismiss-choice': ({ workflow }) => workflow.dismissChoice(),
+        'POST /api/dismiss-choice': ({ workflow }, url, body) => workflow.dismissChoice(body),
     };
 
     const server = http.createServer(async (request, response) => {

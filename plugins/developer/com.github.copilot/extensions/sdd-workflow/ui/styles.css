@@ -9,6 +9,7 @@
     --optional: #8250df;
     --done: #1a7f37;
     --error: #cf222e;
+    --selected: #fff1b8;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -22,6 +23,7 @@
         --optional: #ab7df8;
         --done: #3fb950;
         --error: #f85149;
+        --selected: #4d3800;
     }
 }
 
@@ -87,6 +89,7 @@ fieldset { border: 1px solid var(--border); border-radius: 6px; margin: .6rem 0;
 
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 1rem; margin-bottom: .75rem; }
 .card.optional { border: 2px dashed var(--optional); margin-left: 1.5rem; }
+.card.selected, #flow li.selected button { background: var(--selected); }
 
 .badge, .state { font-size: .75rem; border: 1px solid var(--border); border-radius: 999px; padding: 0 .5rem; margin-left: .4rem; }
 .card.optional .badge { background: var(--optional); border-color: var(--optional); color: #fff; }
