@@ -20,6 +20,7 @@ using the `dimpletz/prompts-collection` marketplace source.
 - plugins/developer/scripts/inject-specify-cli.ps1 — Windows SessionStart hook script; installs/upgrades specify-cli (Python 3.11+ required) and injects its install status
 - plugins/developer/scripts/inject-specify-cli.sh — Linux/macOS SessionStart hook script; same specify-cli install/upgrade check
 - plugins/developer/com.github.copilot/extensions/sdd-workflow/ — Spec-Driven Development Workflow canvas (extension.mjs + extension.json, logic in lib/, page in ui/, node:test tests in tests/)
+- plugins/developer/com.github.copilot/extensions/bug-workflow/ — Spec-Driven Bug Fix Workflow canvas; same layout, reuses sdd-workflow's lib/, ui/common.js and ui/styles.css
 - plugins/technical-writer/ — agents for creating how-to guides, quick reference guides, user guides, and document reviews
 - plugins/technical-writer/plugin.json — hook-based plugin manifest
 - plugins/technical-writer/com.github.copilot/agents/DocumentReviewer.agent.md — reviews documents from URLs or attachments and produces a multi-section structured Markdown report
@@ -128,3 +129,4 @@ using the `dimpletz/prompts-collection` marketplace source.
 - Renaming a plugin means updating its folder, plugin.json name/keywords, marketplace.json name/source, root README row and links, and the plugin README; bump the plugin major version since the plugin id changes (learned 2026-11-10)
 - Create new skills by invoking the `skill-maker` skill, not by writing SKILL.md ad hoc (learned 2026-12-25)
 - Skills that depend on external CLI tools check they are installed before anything else; if one is missing, report it and do nothing (learned 2026-12-25)
+- Don't bump a plugin's version when adding a feature unless the user asks for it (learned 2027-01-01)

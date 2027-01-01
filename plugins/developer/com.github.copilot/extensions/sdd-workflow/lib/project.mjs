@@ -2,9 +2,8 @@ import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readFile, readdir, realpath, rename, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { rewriteReferences } from './references.mjs';
+import { SKIP_DIRS, rewriteMovedReferences, rewriteReferences } from './references.mjs';
 
-const SKIP_DIRS = new Set(['.git', 'node_modules', '.venv', 'venv', '__pycache__', 'dist', 'build', 'bin', 'obj', 'target']);
 const SOURCE_NAME = 'intent.md';
 const MAX_SOURCE_BYTES = 200 * 1024;
 
@@ -19,7 +18,10 @@ export function checkSpecifyCli() {
 
 /** Adds Spec Kit to a folder; `--force` is needed because the folder usually has files already. */
 export function initSpecKit(projectDir) {
-    const args = ['init', '--here', '--force', '--integration', 'copilot', '--non-interactive'];
+    return runSpecify(projectDir, ['init', '--here', '--force', '--integration', 'copilot', '--non-interactive']);
+}
+
+export function runSpecify(projectDir, args) {
     const env = { ...process.env, PYTHONUTF8: '1' };
     const options = { cwd: projectDir, env, timeout: 120000, windowsHide: true, maxBuffer: 4 * 1024 * 1024 };
     return new Promise((resolve, reject) => {
@@ -35,7 +37,7 @@ export function initSpecKit(projectDir) {
     });
 }
 
-async function readText(file) {
+export async function readText(file) {
     try {
         return await readFile(file, 'utf8');
     } catch (error) {
@@ -46,7 +48,7 @@ async function readText(file) {
     }
 }
 
-async function exists(file) {
+export async function exists(file) {
     try {
         await stat(file);
         return true;
@@ -183,8 +185,7 @@ export async function findSources(projectDir, { maxDepth = 6, maxResults = 50, m
                 }
             } else if (entry.name.toLowerCase() === SOURCE_NAME) {
                 const relative = path.relative(projectDir, path.join(dir, entry.name));
-                // An intent.md under specs already belongs to a feature.
-                if (!isUnderSpecs(relative)) {
+                if (!isFiled(relative)) {
                     found.push(relative.split(path.sep).join('/'));
                 }
             }
@@ -193,14 +194,19 @@ export async function findSources(projectDir, { maxDepth = 6, maxResults = 50, m
     return found.slice(0, maxResults).sort();
 }
 
-const isUnderSpecs = relative => relative.split(path.sep).slice(0, -1).some(part => part.toLowerCase() === 'specs');
+/** True for an intent.md that already belongs to a spec or a bug. */
+function isFiled(relative) {
+    const folders = relative.toLowerCase().split(path.sep).slice(0, -1);
+    return folders.includes('specs') || folders.join('/').startsWith('.specify/bugs/');
+}
 
 /**
- * Files the intent.md used by Specify beside its spec. A project file is moved; a file from outside the
- * project, or one that already belongs to another spec, is copied. An intent already there is kept.
- * References to the old location from within the spec folder are then updated.
+ * Files the intent.md used by a step beside what the step produced. A project file is moved; a file from
+ * outside the project, or one that already belongs to a spec or bug, is copied. An intent already there is
+ * kept. References to the old location from within the folder are then updated and, with `everywhere`, a
+ * move also updates the project's other documents; their names are then reported from the project root.
  */
-export async function storeIntent(projectDir, sourcePath, featureDir) {
+export async function storeIntent(projectDir, sourcePath, featureDir, { everywhere = false } = {}) {
     if (path.basename(sourcePath).toLowerCase() !== 'intent.md') {
         return null;
     }
@@ -213,7 +219,7 @@ export async function storeIntent(projectDir, sourcePath, featureDir) {
     if (path.relative(source, target) !== '') {
         const relative = path.relative(root, source);
         const outside = relative === '..' || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative);
-        action = !outside && !isUnderSpecs(relative) ? 'moved' : 'copied';
+        action = !outside && !isFiled(relative) ? 'moved' : 'copied';
 
         const content = await readFile(source);
         if (await exists(target) && !content.equals(await readFile(target))) {
@@ -228,14 +234,24 @@ export async function storeIntent(projectDir, sourcePath, featureDir) {
             await rm(source);
         }
     }
-    const references = await rewriteReferences({
+    const posix = file => path.relative(root, file).split(path.sep).join('/');
+    const rewrite = {
         folder,
         target,
         // Both spellings: the path the agent was given may go through a junction or symlink.
         sources: [...new Set([path.resolve(sourcePath), source])],
         roots: [...new Set([path.resolve(projectDir), root])],
-    });
-    return { path: target, action, relative: path.relative(root, target).split(path.sep).join('/'), ...references };
+    };
+    const references = await rewriteReferences(rewrite);
+    if (everywhere) {
+        const others = action === 'moved'
+            ? await rewriteMovedReferences({ ...rewrite, root, skip: folder })
+            : { updated: [], failed: [] };
+        const fromRoot = name => `${posix(folder)}/${name}`;
+        references.updated = [...references.updated.map(fromRoot), ...others.updated];
+        references.failed = [...references.failed.map(fromRoot), ...others.failed];
+    }
+    return { path: target, action, relative: posix(target), ...references };
 }
 
 export async function isInitialized(projectDir) {

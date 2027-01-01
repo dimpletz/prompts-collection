@@ -211,8 +211,8 @@ test('a failed new-feature specify keeps the previous feature record', async () 
     assert.match(snapshot.outputs[0].summary, /^Original spec\./);
 });
 
-test('the file list leaves out intent.md files that already belong to a spec', async () => {
-    for (const file of ['intent.md', 'docs/intent.md', 'specs/intent.md', 'specs/001-a/notes/intent.md']) {
+test('the file list leaves out intent.md files that already belong to a spec or a bug', async () => {
+    for (const file of ['intent.md', 'docs/intent.md', 'specs/intent.md', 'specs/001-a/notes/intent.md', '.specify/bugs/crash/intent.md']) {
         await put(file, 'x');
     }
     const { sources } = await workflow().snapshot();

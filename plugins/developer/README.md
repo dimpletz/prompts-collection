@@ -1,12 +1,12 @@
 # Developer `v1.5.0`
 
-> A collection of agents, skills and a canvas for release notes generation, project file maintenance and Spec-Driven Development.
+> A collection of agents, skills and canvases for release notes generation, project file maintenance, Spec-Driven Development and bug fixing.
 
 ## Prerequisites
 
 - [VS Code](https://code.visualstudio.com/) with the [GitHub Copilot Chat](https://marketplace.visualstudio.com/items?itemName=GitHub.copilot-chat) extension installed and active.
 - Python 3.11 or higher (optional) — required only for the automatic `specify-cli` install and upgrade.
-- For the Spec-Driven Development Workflow canvas: a Copilot host that supports canvases and `specify-cli` on `PATH`. Loading the default constitution also needs access to `gist.githubusercontent.com`.
+- For the workflow canvases: a Copilot host that supports canvases and `specify-cli` on `PATH`. Loading the default constitution also needs access to `gist.githubusercontent.com`.
 
 ## Installation
 
@@ -23,6 +23,7 @@ graph TD
     A --> E[Developer Name Injector<br/>com.github.copilot/hooks/hooks.json]
     A --> F[specify-cli Checker<br/>com.github.copilot/hooks/hooks.json]
     A --> G[Spec-Driven Development Workflow<br/>com.github.copilot/extensions/sdd-workflow]
+    A --> H[Spec-Driven Bug Fix Workflow<br/>com.github.copilot/extensions/bug-workflow]
 ```
 
 ### Release Notes Generator
@@ -74,8 +75,8 @@ flowchart LR
 - `specify` requires a feature source: an `intent.md` (chosen or by path), or text written in the canvas.
 - The step buttons at the top are clickable at any time, including while a step runs. The only exception is while the **Which step next?** popup is open.
 - While a step is running, all other inputs and buttons are disabled except that step's **Mark done** (with its fields) and **Cancel run**.
-- The file list for `specify` leaves out `intent.md` files under any `specs` folder.
-- When `specify` completes, its `intent.md` is filed in the new spec folder. A file in your project is moved; a file from outside the project, or from another spec folder, is copied. An `intent.md` already in that folder is kept as `intent-1.md` (then `intent-2.md`, and so on).
+- The file list for `specify` leaves out `intent.md` files under any `specs` folder or under `.specify/bugs/`.
+- When `specify` completes, its `intent.md` is filed in the new spec folder. A file in your project is moved; a file from outside the project, or from a spec or bug folder, is copied. An `intent.md` already in that folder is kept as `intent-1.md` (then `intent-2.md`, and so on).
 - References to the old location in that spec folder's files (absolute paths, `file:` links, project-relative and `../` paths) are rewritten relative to the file that holds them. The intent files themselves are not edited.
 - The canvas re-checks the chosen source file every few seconds, so its message follows changes on disk.
 - `constitution` is required while `.specify/memory/constitution.md` is still the template, and optional afterwards. `clarify`, `checklist` and `analyze` are always optional. Optional steps have a dashed purple outline.
@@ -89,6 +90,38 @@ flowchart LR
 Workflow state is stored per project in `extension-data/developer-sdd-workflow/` under the Copilot home folder (`COPILOT_HOME`, or `~/.copilot`), not in your repository.
 
 Run the canvas tests with `node --test plugins/developer/com.github.copilot/extensions/sdd-workflow/tests/workflow.test.mjs`.
+
+### Spec-Driven Bug Fix Workflow
+
+A canvas that drives Spec Kit's [bug-fixing](https://github.github.io/spec-kit/guides/bugfix.html) steps. Ask the agent to open the **Spec-Driven Bug Fix Workflow** canvas in your project. It works like the development workflow above: the same step buttons, locking while a step runs, **Which step next?** popup, opt-in carry-over of earlier output and **Mark done** fallback.
+
+```mermaid
+flowchart LR
+    A[assess] --> F[fix]
+    F --> T[test]
+    T -->|verified| D[done]
+    T -->|partial or failed| F
+```
+
+Setup depends on what the folder already has:
+
+| Folder | Button | What it runs |
+|--------|--------|--------------|
+| Not a Spec Kit project | **Make this a Spec Kit project with bug fixing** | `specify init`, then `specify extension add bug` |
+| Spec Kit project without the extension | **Install the bug extension** | `specify extension add bug` |
+| Extension disabled | **Enable the bug extension** | `specify extension enable bug` |
+
+- `assess` requires a bug report: an `intent.md` (chosen or by path), or text written in the canvas.
+- A slug is generated from the intent (its **What problem this solves** section first) and does not reuse an existing bug's. Change it before running if you want another one.
+- `fix` and `test` run for the **Active bug (slug)** selected at the top, so you can also return to an earlier bug.
+- `fix` needs `assessment.md` with a verdict other than `invalid`; `test` needs `fix.md`.
+- When `assess` completes, its `intent.md` is filed in `.specify/bugs/<slug>/`. A file in your project is moved; a file from outside the project, or from a spec or bug folder, is copied. An `intent.md` already there is kept as `intent-1.md`.
+- References to the old location are rewritten in the bug folder. After a move they are also rewritten in the project's other documents (`.md`, `.markdown`, `.mdx`, `.txt`, `.rst`, `.adoc`), and the popup lists the files changed. Review them before committing.
+- A relative reference that still leads to another file is left alone, and dependency and build folders such as `node_modules` and `dist` are not searched.
+
+Workflow state is stored per project in `extension-data/developer-bug-workflow/` under the Copilot home folder. The canvas reuses the libraries, page helpers and styles in `extensions/sdd-workflow/`.
+
+Run its tests with `node --test plugins/developer/com.github.copilot/extensions/bug-workflow/tests/workflow.test.mjs`.
 
 ## Author
 

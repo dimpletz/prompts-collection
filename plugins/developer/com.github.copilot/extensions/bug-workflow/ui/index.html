@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Spec-Driven Bug Fix Workflow</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <h1>Spec-Driven Bug Fix Workflow</h1>
+        <dl id="facts"></dl>
+        <label id="bug-picker" hidden><span>Active bug (slug)</span><select id="bug"></select></label>
+        <button type="button" id="refresh">Re-check</button>
+    </header>
+
+    <div id="banner" class="banner" role="alert" hidden></div>
+    <section id="setup" class="setup" aria-labelledby="setup-title" hidden>
+        <h2 id="setup-title"></h2>
+        <p id="setup-text"></p>
+        <button type="button" id="setup-run" class="primary"></button>
+    </section>
+    <p id="status" role="status" aria-live="polite"></p>
+
+    <nav aria-label="Workflow steps">
+        <ol id="flow"></ol>
+    </nav>
+
+    <main id="cards"></main>
+
+    <dialog id="next-dialog" aria-labelledby="next-title">
+        <h2 id="next-title">Which step next?</h2>
+        <p id="next-summary"></p>
+        <div id="next-options" class="options"></div>
+        <button type="button" id="next-later">None: stop for now</button>
+    </dialog>
+
+    <script type="module" src="app.js"></script>
+</body>
+</html>

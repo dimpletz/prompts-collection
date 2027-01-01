@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "initialization": "module",
+  "canvases": [
+    {
+      "id": "developer-bug-workflow",
+      "displayName": "Spec-Driven Bug Fix Workflow",
+      "description": "Guides Spec Kit's bug-fixing steps (assess, fix, test), filing the intent.md with the bug and asking which step comes next.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "projectDir": {
+            "type": "string",
+            "description": "Spec Kit project folder. Defaults to the session working directory."
+          }
+        },
+        "additionalProperties": false
+      },
+      "actions": [
+        {
+          "name": "get_state",
+          "description": "Returns the workflow state: specify-cli and bug extension status, known bugs, the active slug, step statuses and any running step."
+        },
+        {
+          "name": "complete_step",
+          "description": "Reports that the running speckit bug step finished, so the canvas can ask the user which step to run next.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "runId": {
+                "type": "string",
+                "description": "Run id given in the prompt that started the step."
+              },
+              "summary": {
+                "type": "string",
+                "description": "What the step produced, decisions made, open issues and suggested input for the next step."
+              },
+              "outcome": {
+                "type": "string",
+                "enum": ["completed", "invalid", "partial", "verified", "failed"],
+                "description": "Assess: completed or invalid. Fix: completed or partial. Test: verified, partial or failed. Use failed too if a step could not finish."
+              },
+              "slug": {
+                "type": "string",
+                "description": "Only for assess, when the skill had to use a different slug from the one in the prompt."
+              }
+            },
+            "required": ["runId", "summary"],
+            "additionalProperties": false
+          }
+        }
+      ]
+    }
+  ]
+}

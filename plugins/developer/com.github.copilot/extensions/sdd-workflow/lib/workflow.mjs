@@ -18,7 +18,7 @@ const initializations = new Map();
 // A failed setup can leave a partial .specify folder behind; these can still be retried.
 const failedInitializations = new Set();
 
-function cleanText(value, label) {
+export function cleanText(value, label) {
     if (value === undefined || value === null) {
         return '';
     }
@@ -28,7 +28,7 @@ function cleanText(value, label) {
     return value.trim();
 }
 
-function cached(ttlFor, load) {
+export function cached(ttlFor, load) {
     let value;
     let expires = 0;
     return async refresh => {

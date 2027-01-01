@@ -1,44 +1,11 @@
-const $ = selector => document.querySelector(selector);
+import {
+    $, STATUS_TEXT, announce, api, buildRunningFields, buildSourceFields, element, field, onStopChosen,
+    previewSource, renderChoice, renderFlow, setOptions, setSourceOptions, syncSourceFields,
+} from './common.js';
+
 const cards = new Map();
 let state = null;
-let shownChoice = null;
 let submitting = false;
-const SOURCE_HINT = 'Choose an intent.md, enter its path, or write the intent below.';
-
-function element(tag, properties = {}, ...children) {
-    const node = document.createElement(tag);
-    for (const [key, value] of Object.entries(properties)) {
-        if (key === 'class') {
-            node.className = value;
-        } else if (key.startsWith('on')) {
-            node.addEventListener(key.slice(2), value);
-        } else if (key in node) {
-            node[key] = value;
-        } else {
-            node.setAttribute(key, value);
-        }
-    }
-    node.append(...children.filter(child => child !== null));
-    return node;
-}
-
-async function api(path, body) {
-    const response = await fetch(path, body === undefined ? undefined : {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
-    });
-    const result = await response.json();
-    if (!response.ok) {
-        throw new Error(result.message);
-    }
-    return result;
-}
-
-function announce(message, isError = false) {
-    $('#status').textContent = message;
-    $('#status').classList.toggle('error', isError);
-}
 
 async function act(operation, success) {
     try {
@@ -50,77 +17,12 @@ async function act(operation, success) {
     await refresh();
 }
 
-function field(labelText, control) {
-    return element('label', {}, element('span', {}, labelText), control);
-}
-
-function setOptions(select, options) {
-    const signature = JSON.stringify(options);
-    if (select.dataset.signature !== signature) {
-        const current = select.value;
-        select.replaceChildren(...options.map(([value, text]) => element('option', { value }, text)));
-        select.value = options.some(([value]) => value === current) ? current : options[0][0];
-        select.dataset.signature = signature;
-    }
-}
-
-async function previewSource(card) {
-    const path = card.path.value.trim();
-    let result = { error: null, preview: '', note: SOURCE_HINT };
-    if (path) {
-        try {
-            result = await api(`api/source?path=${encodeURIComponent(path)}`);
-        } catch (error) {
-            result = { error: error.message, preview: '' };
-        }
-        // A slower, older check must not overwrite the result for what is in the box now.
-        if (path !== card.path.value.trim()) {
-            return;
-        }
-    }
-    const note = result.error ?? result.note ?? 'Ready.';
-    card.sourceNote.classList.toggle('error', Boolean(result.error));
-    // Rewriting unchanged text would reset the preview's scroll position on every refresh.
-    if (card.sourceNote.textContent !== note) {
-        card.sourceNote.textContent = note;
-    }
-    if (card.preview.textContent !== result.preview) {
-        card.preview.textContent = result.preview;
-    }
-}
-
 function buildSpecifyFields(card) {
-    card.found = element('select', {
-        onchange: () => {
-            card.path.value = card.found.value;
-            previewSource(card);
-        },
-    });
-    card.recordedSource = null;
-    card.path = element('input', { type: 'text', onchange: () => previewSource(card) });
-    card.text = element('textarea', { rows: 5, maxLength: 20000, oninput: () => syncSourceFields(card) });
-    card.textNote = element('p', { class: 'note', hidden: true }, 'Using your text. Clear it to choose a file instead.');
     card.mode = element('select', {});
-    card.sourceNote = element('p', { class: 'note' }, SOURCE_HINT);
-    card.preview = element('pre', {});
     return [
-        element('fieldset', {},
-            element('legend', {}, 'Feature source (required): a file, a file path or your own text'),
-            field('Found in this project', card.found),
-            field('Or enter a file path', card.path),
-            card.sourceNote,
-            element('details', {}, element('summary', {}, 'Preview'), card.preview),
-            field('Or write the intent here', card.text),
-            card.textNote),
+        buildSourceFields(card, 'Feature source (required): a file, a file path or your own text'),
         field('Target', card.mode),
     ];
-}
-
-/** Typed text replaces the file, so the file fields are switched off while there is any. */
-function syncSourceFields(card) {
-    const typed = Boolean(card.text.value.trim());
-    card.found.disabled = card.path.disabled = card.text.disabled || typed;
-    card.textNote.hidden = !typed;
 }
 
 const isBusy = () => submitting || Boolean(state.running);
@@ -167,29 +69,17 @@ function buildCard(step) {
     card.reason = element('p', { class: 'note' });
     card.runButton = element('button', { type: 'submit', class: 'primary' }, `Run ${step.command}`);
 
-    card.doneNotes = element('textarea', { rows: 3 });
-    card.doneOutcome = element('select', {});
     const outcomes = {
         analyze: [['clean', 'Clean'], ['issues-found', 'Issues found'], ['failed', 'Failed']],
         converge: [['converged', 'Converged'], ['tasks-appended', 'Tasks appended'], ['failed', 'Failed']],
     }[step.id] ?? [['completed', 'Completed'], ['failed', 'Failed']];
-    setOptions(card.doneOutcome, outcomes);
-    card.running = element('fieldset', { class: 'running', hidden: true },
-        element('legend', {}, 'Running in chat'),
-        element('p', {}, 'Answer any questions in the chat. The agent reports completion here; if it does not, mark it done yourself.'),
-        field('Result', card.doneOutcome),
-        field('Output to carry forward (optional)', card.doneNotes),
-        element('button', {
-            type: 'button',
-            onclick: () => act(async () => {
-                await api('api/complete', { runId: state.running.runId, summary: card.doneNotes.value, outcome: card.doneOutcome.value });
-                card.doneNotes.value = '';
-            }, `${step.command} marked done.`),
-        }, 'Mark done'),
-        element('button', {
-            type: 'button',
-            onclick: () => act(() => api('api/cancel', { runId: state.running.runId }), `${step.command} cancelled.`),
-        }, 'Cancel run'));
+    buildRunningFields(card, outcomes, {
+        complete: () => act(async () => {
+            await api('api/complete', { runId: state.running.runId, summary: card.doneNotes.value, outcome: card.doneOutcome.value });
+            card.doneNotes.value = '';
+        }, `${step.command} marked done.`),
+        cancel: () => act(() => api('api/cancel', { runId: state.running.runId }), `${step.command} cancelled.`),
+    });
 
     card.form = element('form', {
         onsubmit: event => {
@@ -240,15 +130,6 @@ function buildCard(step) {
     return card.node;
 }
 
-const STATUS_TEXT = {
-    running: 'Running',
-    done: 'Done',
-    detected: 'Artifact found',
-    failed: 'Failed',
-    ready: 'Ready',
-    blocked: 'Waiting',
-};
-
 function renderHeader() {
     const { cli, constitution, feature, projectDir } = state;
     const rows = [
@@ -275,20 +156,6 @@ function renderHeader() {
     $('#setup-run').textContent = state.initializing ? 'Setting up…' : 'Make this a Spec Kit project';
 }
 
-function renderFlow() {
-    const signature = JSON.stringify(state.steps.map(step => [step.status, step.optional, step.selected]));
-    if ($('#flow').dataset.signature === signature) {
-        return;
-    }
-    $('#flow').dataset.signature = signature;
-    $('#flow').replaceChildren(...state.steps.map(step => element('li', {
-        class: [step.status, step.optional && 'optional', step.selected && 'selected'].filter(Boolean).join(' '),
-    },
-        element('button', { type: 'button', onclick: () => focusCard(step.id) },
-            element('span', {}, step.title),
-            element('small', {}, `${step.optional ? 'Optional · ' : ''}${STATUS_TEXT[step.status]}`)))));
-}
-
 function renderCard(step) {
     const card = cards.get(step.id);
     card.node.classList.toggle('optional', step.optional);
@@ -303,8 +170,7 @@ function renderCard(step) {
     }
 
     if (step.id === 'specify') {
-        setOptions(card.found, [['', state.sources.length ? 'Choose a file…' : 'No intent.md found'],
-            ...state.sources.map(source => [source, source])]);
+        setSourceOptions(card, state.sources);
         setOptions(card.mode, state.feature.spec
             ? [['new', 'Create a new feature'], ['update', `Update ${state.feature.dir}`]]
             : [['new', 'Create a new feature']]);
@@ -362,7 +228,6 @@ function refreshDefault(card) {
 }
 
 function choose(option) {
-    $('#next-dialog').close();
     const card = cards.get(option.stepId);
     if (card.path) {
         if (option.newFeature) {
@@ -379,42 +244,11 @@ function choose(option) {
         .then(() => focusCard(option.stepId));
 }
 
-function renderChoice() {
-    const dialog = $('#next-dialog');
-    const choice = state.pendingChoice;
-    if (!choice || !state.cli.installed) {
-        shownChoice = null;
-        dialog.close();
-        return;
-    }
-    const signature = JSON.stringify(choice);
-    if (dialog.dataset.signature !== signature) {
-        dialog.dataset.signature = signature;
-        fillChoice(choice);
-    }
-    // Open once per completion, so a dialog closed with Escape stays closed.
-    if (shownChoice !== choice.completedAt) {
-        shownChoice = choice.completedAt;
-        if (!dialog.open) {
-            dialog.showModal();
-        }
-    }
-}
-
-function fillChoice(choice) {
+function summarise(choice) {
     const result = choice.outcome === 'completed' ? 'finished' : `finished: ${choice.outcome}`;
-    $('#next-summary').textContent = `${choice.command} ${result}.`
+    return `${choice.command} ${result}.`
         + (choice.note ? ` ${choice.note}` : '')
         + (choice.outcome === 'converged' ? ' The feature has converged: review the code and open a pull request.' : '');
-    $('#next-options').replaceChildren(...choice.options.map(option => element('button', {
-        type: 'button',
-        class: `${option.optional ? 'optional' : ''} ${option.recommended ? 'primary' : ''}`.trim(),
-        disabled: Boolean(option.blocked),
-        onclick: () => choose(option),
-    },
-    element('span', {}, option.label),
-    element('small', {}, [option.command, option.optional ? 'optional' : null, option.recommended ? 'recommended' : null, option.blocked]
-        .filter(Boolean).join(' · ')))));
 }
 
 async function refresh(force = false) {
@@ -429,10 +263,10 @@ async function refresh(force = false) {
         cards.forEach(refreshDefault);
     }
     renderHeader();
-    renderFlow();
+    renderFlow(state.steps, focusCard);
     state.steps.forEach(renderCard);
     renderControls();
-    renderChoice();
+    renderChoice(state.cli.installed ? state.pendingChoice : null, summarise, choose);
 }
 
 $('#refresh').addEventListener('click', () => refresh(true).then(() => {
@@ -445,13 +279,7 @@ $('#setup-run').addEventListener('click', () => {
     act(() => api('api/init', {}), 'This folder is now a Spec Kit project. Start with Constitution.')
         .then(() => state.initialized && focusCard('constitution'));
 });
-$('#next-later').addEventListener('click', () => $('#next-dialog').close('later'));
-$('#next-dialog').addEventListener('close', () => {
-    if ($('#next-dialog').returnValue === 'later') {
-        $('#next-dialog').returnValue = '';
-        act(() => api('api/dismiss-choice', {}), 'You can run any available step.');
-    }
-});
+onStopChosen(() => act(() => api('api/dismiss-choice', {}), 'You can run any available step.'));
 
 async function poll() {
     await refresh();
