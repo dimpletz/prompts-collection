@@ -1,4 +1,4 @@
-# Developer `v1.4.0`
+# Developer `v1.5.0`
 
 > A collection of agents, skills and a canvas for release notes generation, project file maintenance and Spec-Driven Development.
 
@@ -6,7 +6,7 @@
 
 - [VS Code](https://code.visualstudio.com/) with the [GitHub Copilot Chat](https://marketplace.visualstudio.com/items?itemName=GitHub.copilot-chat) extension installed and active.
 - Python 3.11 or higher (optional) — required only for the automatic `specify-cli` install and upgrade.
-- For the Spec-Driven Development Workflow canvas: a Copilot host that supports canvases and `specify-cli` on `PATH`.
+- For the Spec-Driven Development Workflow canvas: a Copilot host that supports canvases and `specify-cli` on `PATH`. Loading the default constitution also needs access to `gist.githubusercontent.com`.
 
 ## Installation
 
@@ -68,7 +68,9 @@ flowchart LR
 ```
 
 - Each step has its own input. **Run** sends the matching `/speckit-*` skill to the agent.
-- `constitution` is prefilled with DRY, SOLID, composition over inheritance and dependency injection. Edit it before running if you want other principles.
+- `constitution` is prefilled from [this gist](https://gist.github.com/rcw3bb/c24561ab63c300ae7b4b2153abe689a9), so the default principles change without a plugin release. Edit them before running if you want other principles.
+- The gist is read again when the canvas opens, on **Re-check**, when you go to the Constitution step and when you run an unedited default. If it changed since it was shown, the canvas shows the new text and asks you to run again.
+- If the gist cannot be read (for example, offline), the canvas says so and you can type your own principles. No copy is bundled with the plugin.
 - `specify` requires a feature source: an `intent.md` (chosen or by path), or text written in the canvas.
 - The step buttons at the top are clickable at any time, including while a step runs. The only exception is while the **Which step next?** popup is open.
 - While a step is running, all other inputs and buttons are disabled except that step's **Mark done** (with its fields) and **Cancel run**.
@@ -79,6 +81,7 @@ flowchart LR
 - `constitution` is required while `.specify/memory/constitution.md` is still the template, and optional afterwards. `clarify`, `checklist` and `analyze` are always optional. Optional steps have a dashed purple outline.
 - A step cannot run until the files it needs exist (`spec.md`, `plan.md`, `tasks.md`).
 - When a step finishes, the canvas asks which step to run next, including loops back to earlier steps.
+- The step you pick there gets a highlighted background, on its card and its button at the top, until it completes or you run a different step.
 - To pass a finished step's summary into another step, choose it under **Use output from a previous step** (**None** by default) and edit it if needed.
 - The agent reports completion through the canvas. If it does not, use **Mark done**.
 - All inputs are disabled while `specify-cli` is not installed. The plugin's session-start check installs it.

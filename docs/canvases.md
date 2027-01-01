@@ -7,3 +7,5 @@
 - While a canvas step runs, disable every input and button except step navigation and the controls that recover from a stuck run (learned 2026-12-26)
 - Canvas step navigation stays clickable, except while the next-step popup is open; keep that popup modal (learned 2026-12-26)
 - Reusing a previous step's output is opt-in: its selector defaults to None, even after the user picks the next step (learned 2026-12-26)
+- A step picked from the next-step popup keeps a distinct background until it completes (learned 2027-01-01)
+- Defaults the user wants to change without a plugin release are read from their URL at every use; never bundle a copy (learned 2027-01-01)

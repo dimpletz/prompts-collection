@@ -2,10 +2,12 @@ import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import { WorkflowError } from './errors.mjs';
 import {
-    checkSpecifyCli, findSources, initSpecKit, isInitialized, readConstitution, readFeature, readSource,
-    storeIntent,
+    checkSpecifyCli, fetchLatestText, findSources, initSpecKit, isInitialized, readConstitution, readFeature,
+    readSource, storeIntent,
 } from './project.mjs';
-import { STEPS, STEP_IDS, blockedReason, buildPrompt, getStep, isOptional, nextOptions } from './steps.mjs';
+import {
+    CONSTITUTION_URL, STEPS, STEP_IDS, blockedReason, buildPrompt, getStep, isOptional, nextOptions,
+} from './steps.mjs';
 import { createStore } from './store.mjs';
 
 const MAX_TEXT = 20000;
@@ -40,6 +42,7 @@ function cached(ttlFor, load) {
 
 export function createWorkflow({
     projectDir, dataHome, checkCli = checkSpecifyCli, init = initSpecKit, reloadSkills = async () => {}, send,
+    fetchText = fetchLatestText,
 }) {
     const store = createStore(projectDir, dataHome);
     const cli = cached(result => (result.installed ? 60000 : 5000), checkCli);
@@ -153,6 +156,7 @@ export function createWorkflow({
                 optional: isOptional(step.id, facts),
                 status: statusOf(step.id, state, facts),
                 blocked: blockedReason(step.id, facts),
+                selected: state.selectedStep === step.id,
                 source: records[step.id]?.source ?? null,
             })),
         };
@@ -207,6 +211,10 @@ export function createWorkflow({
             }
             state.running = { runId, stepId, feature: facts.feature.dir, source, update: mode === 'update', startedAt: new Date().toISOString() };
             state.pendingChoice = null;
+            // Running a different step abandons the one picked earlier.
+            if (state.selectedStep !== stepId) {
+                state.selectedStep = null;
+            }
             return parts.join('\n\n');
         });
 
@@ -283,6 +291,7 @@ export function createWorkflow({
                 state.features[dir ?? NO_FEATURE] = { ...featureRecords(state, dir), [stepId]: record };
             }
             state.running = null;
+            state.selectedStep = null;
             state.pendingChoice = { stepId, outcome, note, completedAt: record.completedAt };
             const message = 'Recorded. The canvas is asking the user which step to run next; do not start another step.';
             return { stepId, message: note ? `${message} ${note}` : message };
@@ -300,9 +309,11 @@ export function createWorkflow({
         return { cancelled: true };
     }
 
-    async function dismissChoice() {
+    /** `stepId` is the step the user picked, or none when they chose to stop. */
+    async function dismissChoice({ stepId } = {}) {
         await store.update(state => {
             state.pendingChoice = null;
+            state.selectedStep = STEP_IDS.includes(stepId) ? stepId : null;
         });
         return { dismissed: true };
     }
@@ -312,5 +323,15 @@ export function createWorkflow({
         return { error, preview: content.slice(0, 1500) };
     }
 
-    return { projectDir, snapshot, initialize, run, complete, cancel, dismissChoice, previewSource };
+    /** Deliberately not cached: an edit to the gist has to show up straight away. */
+    async function defaultConstitution() {
+        try {
+            return { content: await fetchText(CONSTITUTION_URL) };
+        } catch (error) {
+            throw new WorkflowError('default_unavailable',
+                `Could not read the default constitution from the gist: ${error.message}`);
+        }
+    }
+
+    return { projectDir, snapshot, initialize, run, complete, cancel, dismissChoice, previewSource, defaultConstitution };
 }

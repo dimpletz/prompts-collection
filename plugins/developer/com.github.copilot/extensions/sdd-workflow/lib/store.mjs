@@ -15,7 +15,7 @@ export function copilotHome() {
 const isObject = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 
 function emptyState(projectDir) {
-    return { format: FORMAT, version: VERSION, projectDir, project: {}, features: {}, running: null, pendingChoice: null };
+    return { format: FORMAT, version: VERSION, projectDir, project: {}, features: {}, running: null, pendingChoice: null, selectedStep: null };
 }
 
 export function createStore(projectDir, home = copilotHome()) {

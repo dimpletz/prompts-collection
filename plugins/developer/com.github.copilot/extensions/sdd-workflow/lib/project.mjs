@@ -69,6 +69,27 @@ export async function findProjectRoot(startDir) {
 
 const normalise = text => text.replace(/^\uFEFF/, '').replace(/\r\n/g, '\n').trim();
 
+/** Downloads the latest text, never a cached copy. */
+export async function fetchLatestText(url, download = fetch) {
+    const latest = new URL(url);
+    // GitHub's CDN keeps raw gists for five minutes; a unique query string bypasses it.
+    latest.searchParams.set('t', Date.now());
+    let response;
+    try {
+        response = await download(latest, { signal: AbortSignal.timeout(10000) });
+    } catch (error) {
+        throw new Error(error.cause?.message || error.message);
+    }
+    if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+    }
+    const text = normalise(await response.text());
+    if (!text) {
+        throw new Error('it is empty');
+    }
+    return text;
+}
+
 /** A constitution is ready once it is no longer the template that `specify init` copies. */
 export async function readConstitution(projectDir) {
     const text = await readText(path.join(projectDir, '.specify', 'memory', 'constitution.md'));

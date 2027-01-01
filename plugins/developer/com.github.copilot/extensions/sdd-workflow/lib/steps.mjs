@@ -1,12 +1,15 @@
 import path from 'node:path';
 
+// The gist is the only copy of the default principles, so it can change without a plugin release.
+export const CONSTITUTION_URL = 'https://gist.githubusercontent.com/rcw3bb/c24561ab63c300ae7b4b2153abe689a9/raw';
+
 export const STEPS = [
     {
         id: 'constitution',
         title: 'Constitution',
         purpose: 'Set the project principles that every later step is evaluated against.',
         inputLabel: 'Principles',
-        defaultInput: "Create principles requiring DRY (Don't Repeat Yourself), SOLID, composition over inheritance and dependency injection.",
+        remoteDefault: true,
         placeholder: 'Describe the principles every later step must follow.',
     },
     {
