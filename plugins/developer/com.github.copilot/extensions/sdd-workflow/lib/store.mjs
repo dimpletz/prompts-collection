@@ -4,7 +4,6 @@ import os from 'node:os';
 import path from 'node:path';
 import { WorkflowError } from './errors.mjs';
 
-const FORMAT = 'developer-sdd-workflow';
 const VERSION = 1;
 const queues = new Map();
 
@@ -14,13 +13,14 @@ export function copilotHome() {
 
 const isObject = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 
-function emptyState(projectDir) {
-    return { format: FORMAT, version: VERSION, projectDir, project: {}, features: {}, running: null, pendingChoice: null, selectedStep: null };
-}
-
-export function createStore(projectDir, home = copilotHome()) {
+/** `format` names the canvas that owns the state; `maps` are the keyed records it keeps. */
+export function createStore(projectDir, home = copilotHome(), { format = 'developer-sdd-workflow', maps = ['project', 'features'] } = {}) {
     const key = process.platform === 'win32' ? projectDir.toLowerCase() : projectDir;
-    const file = path.join(home, 'extension-data', FORMAT, `${createHash('sha256').update(key).digest('hex').slice(0, 24)}.json`);
+    const file = path.join(home, 'extension-data', format, `${createHash('sha256').update(key).digest('hex').slice(0, 24)}.json`);
+    const emptyState = () => ({
+        format, version: VERSION, projectDir, ...Object.fromEntries(maps.map(name => [name, {}])),
+        running: null, pendingChoice: null, selectedStep: null,
+    });
 
     async function read() {
         let text;
@@ -28,7 +28,7 @@ export function createStore(projectDir, home = copilotHome()) {
             text = await readFile(file, 'utf8');
         } catch (error) {
             if (error.code === 'ENOENT') {
-                return emptyState(projectDir);
+                return emptyState();
             }
             throw new WorkflowError('storage_error', `Cannot read workflow state: ${error.message}`);
         }
@@ -38,8 +38,8 @@ export function createStore(projectDir, home = copilotHome()) {
         } catch {
             state = null;
         }
-        const valid = isObject(state) && state.format === FORMAT && state.version === VERSION
-            && isObject(state.project) && isObject(state.features)
+        const valid = isObject(state) && state.format === format && state.version === VERSION
+            && maps.every(name => isObject(state[name]))
             && (state.running === null || isObject(state.running))
             && (state.pendingChoice === null || isObject(state.pendingChoice));
         if (!valid) {

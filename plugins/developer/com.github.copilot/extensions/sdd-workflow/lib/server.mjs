@@ -3,11 +3,8 @@ import http from 'node:http';
 import { WorkflowError } from './errors.mjs';
 
 const MAX_BODY = 256 * 1024;
-const ASSETS = {
-    '/': ['index.html', 'text/html'],
-    '/app.js': ['app.js', 'text/javascript'],
-    '/styles.css': ['styles.css', 'text/css'],
-};
+// The page helpers and styles here are also served to the other workflow canvases.
+const SHARED_UI = new URL('../ui/', import.meta.url);
 const LOCAL_HOST = /^(127\.0\.0\.1|localhost)(:\d+)?$/;
 
 async function readJson(request) {
@@ -30,12 +27,21 @@ async function readJson(request) {
     return value;
 }
 
-/** Serves the canvas on an ephemeral loopback port; `getEntry` returns the live workflow and instance id. */
-export async function startServer(getEntry) {
+/**
+ * Serves a canvas on an ephemeral loopback port; `getEntry` returns the live workflow and instance id.
+ * `ui` holds the canvas's index.html and app.js, and `extraRoutes` adds to the routes every workflow has.
+ */
+export async function startServer(getEntry, { routes: extraRoutes = {}, ui = SHARED_UI } = {}) {
+    const assets = {
+        '/': [new URL('index.html', ui), 'text/html'],
+        '/app.js': [new URL('app.js', ui), 'text/javascript'],
+        '/common.js': [new URL('common.js', SHARED_UI), 'text/javascript'],
+        '/styles.css': [new URL('styles.css', SHARED_UI), 'text/css'],
+    };
     const routes = {
+        ...extraRoutes,
         'GET /api/state': ({ workflow }, url) => workflow.snapshot({ refresh: url.searchParams.has('refresh') }),
         'GET /api/source': ({ workflow }, url) => workflow.previewSource(url.searchParams.get('path')),
-        'GET /api/default-constitution': ({ workflow }) => workflow.defaultConstitution(),
         'POST /api/init': ({ workflow }) => workflow.initialize(),
         'POST /api/run': ({ workflow, instanceId }, url, body) => workflow.run({ ...body, instanceId }),
         'POST /api/complete': ({ workflow }, url, body) => workflow.complete(body),
@@ -61,9 +67,9 @@ export async function startServer(getEntry) {
                 return json(403, { code: 'forbidden', message: 'Forbidden.' });
             }
             const url = new URL(request.url, `http://${host}`);
-            const asset = request.method === 'GET' && ASSETS[url.pathname];
+            const asset = request.method === 'GET' && Object.hasOwn(assets, url.pathname) && assets[url.pathname];
             if (asset) {
-                return reply(200, asset[1], await readFile(new URL(`../ui/${asset[0]}`, import.meta.url)));
+                return reply(200, asset[1], await readFile(asset[0]));
             }
             const route = routes[`${request.method} ${url.pathname}`];
             if (!route) {

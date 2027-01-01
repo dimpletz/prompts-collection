@@ -6,6 +6,7 @@ import { startServer } from './lib/server.mjs';
 import { createWorkflow } from './lib/workflow.mjs';
 
 const instances = new Map();
+const routes = { 'GET /api/default-constitution': ({ workflow }) => workflow.defaultConstitution() };
 
 async function asCanvasError(operation) {
     try {
@@ -49,7 +50,7 @@ async function open({ instanceId, input, session, workingDirectory }) {
             entry.workflow = workflow;
         } else {
             entry = { instanceId, workflow };
-            entry.server = await startServer(() => entry);
+            entry.server = await startServer(() => entry, { routes });
             instances.set(instanceId, entry);
         }
         return { title: 'Spec-Driven Development Workflow', url: entry.server.url };
